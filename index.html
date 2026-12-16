@@ -1,0 +1,33 @@
+﻿<!doctype html>
+<html lang="ro">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Piulițe · Abacă STAS 4a</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+<header>
+ <div class="brand"><b>4a</b><div><small>ABACĂ STAS</small><h1>Piulițe</h1></div></div>
+ <div class="controls">
+ <div role="group" aria-label="Diametru nominal">
+ <button id="prev" aria-label="Diametrul precedent">‹</button>
+
+ <button id="next" aria-label="Diametrul următor">›</button>
+ </div>
+ <div role="group" aria-label="Zoom">
+ <button id="minus" aria-label="Micșorează">−</button>
+ <button id="zoom" title="Revino la dimensiunea inițială">100%</button>
+ <button id="plus" aria-label="Mărește">+</button>
+ </div>
+ </div>
+</header>
+<main id="view">
+ <div id="board">
+ <canvas id="slide" width="4100" height="1482"></canvas>
+ <canvas id="face" width="2410" height="1482" role="img" aria-label="Abacă pentru piulițe"></canvas>
+ <label class="diameter" title="Alege diametrul nominal"><select id="size" aria-label="Diametru nominal"></select></label>
+ </div>
+</main>
+<footer><span id="hint">Trage orizontal pentru a schimba diametrul sau folosește tastele ← →.</span>
+<a href="1.jpg" target="_blank" rel="noopener">Referință M16 ↗</a></footer>
+</html>
+
