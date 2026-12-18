@@ -131,17 +131,22 @@ window.onkeydown = e=>{
   }
 };
 
-function resize(z=zoom){
+function resize(z=zoom, focus=null){
   const cx=(view.scrollLeft+view.clientWidth/2)/view.scrollWidth;
   const cy=(view.scrollTop+view.clientHeight/2)/view.scrollHeight;
   zoom=Math.min(5,Math.max(1,z));
   board.style.width=Math.min(view.clientWidth,view.clientHeight*2410/1482)*zoom+'px';
-  view.scrollLeft=cx*view.scrollWidth-view.clientWidth/2;
-  view.scrollTop=cy*view.scrollHeight-view.clientHeight/2;
+  if(focus){
+    const r=board.getBoundingClientRect();
+    view.scrollLeft+=r.left+focus.u*r.width-focus.x;
+    view.scrollTop+=r.top+focus.v*r.height-focus.y;
+  }else{
+    view.scrollLeft=cx*view.scrollWidth-view.clientWidth/2;
+    view.scrollTop=cy*view.scrollHeight-view.clientHeight/2;
+  }
   get('zoom').textContent=Math.round(100*zoom)+'%';
   get('minus').disabled=zoom===1;
   get('plus').disabled=zoom===5;
-  board.style.touchAction=zoom>1?'none':'pan-y';
   get('hint').textContent=zoom>1?'Trage desenul pentru panoramare sau o fereastră albă pentru reglaj.':'Trage orizontal pentru a schimba diametrul sau folosește tastele ← →.';
 }
 get('minus').onclick=()=>resize(zoom-.5);
@@ -150,25 +155,56 @@ get('zoom').onclick=()=>resize(1);
 window.onresize=()=>resize();
 resize();
 
-board.onpointerdown=e=>{
-  if(e.target===size || drag || e.button!==0) return;
+const fingers=new Map();
+let pinch=null;
+function measure(){
+  const [a,b]=fingers.values();
+  return {x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2,
+    distance:Math.max(1,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY))};
+}
+function startPinch(){
+  const p=measure(), r=board.getBoundingClientRect();
+  pinch={zoom,distance:p.distance,u:(p.x-r.left)/r.width,v:(p.y-r.top)/r.height};
+}
+view.onpointerdown=e=>{
+  if(e.target===size || e.button!==0) return;
+  if(e.pointerType==='touch'){
+    fingers.set(e.pointerId,e);
+    view.setPointerCapture(e.pointerId);
+    if(fingers.size>=2){
+      if(drag && !drag.pan) move(drag.start);
+      drag=null;
+      if(fingers.size===2) startPinch();
+      return;
+    }
+  }
+  if(drag || pinch || !board.contains(e.target)) return;
   const r=board.getBoundingClientRect(), scale=2410/r.width;
   const px=(e.clientX-r.left)*scale, py=(e.clientY-r.top)*scale;
   const pan=zoom>1 && !rows.some(([x,y,w,h])=>Math.abs(x-px)<w/2+10 && Math.abs(y-py)<h/2+10);
   drag={id:e.pointerId,x:e.clientX,y:e.clientY,start:position,scale,pan,left:view.scrollLeft,top:view.scrollTop};
-  board.setPointerCapture(e.pointerId);
+  if(e.pointerType!=='touch') view.setPointerCapture(e.pointerId);
 };
-board.onpointermove=e=>{
+view.onpointermove=e=>{
+  if(fingers.has(e.pointerId)){
+    fingers.set(e.pointerId,e);
+    if(pinch){
+      const p=measure();
+      resize(pinch.zoom*p.distance/pinch.distance,{...pinch,...p});
+      return;
+    }
+  }
   if(e.pointerId!==drag?.id) return;
   const dx=e.clientX-drag.x;
   if(drag.pan) view.scrollTo(drag.left-dx,drag.top+drag.y-e.clientY);
   else move(drag.start-dx*drag.scale/pitch,false);
 };
-board.onlostpointercapture=e=>{
+view.onpointerup=view.onpointercancel=view.onlostpointercapture=e=>{
+  if(fingers.delete(e.pointerId)){
+    if(fingers.size>=2) startPinch();
+    else pinch=null;
+  }
   if(e.pointerId!==drag?.id) return;
   move(position);
   drag=null;
 };
-
-
-
