@@ -12,7 +12,7 @@ button:hover:enabled{background:#405558}
 button:disabled{opacity:.3;cursor:default}
 select{font-size:18px;background:#ffcb54;color:#172528;padding:0 10px}
 #zoom{font-size:15px;width:62px}
-main{flex:1;min-height:0;overflow:auto;display:flex;background:#0c171a;touch-action:pan-y}
+main{flex:1;min-height:0;overflow:auto;display:flex;background:#0c171a;touch-action:none}
 #board{position:relative;overflow:hidden;margin:auto;flex:none;aspect-ratio:2410/1482;cursor:ew-resize;user-select:none;background:#fff9ed}
 canvas{position:absolute;height:100%;width:100%;pointer-events:none}
 #slide{width:170.12448%;left:-35.06224%;will-change:transform}
